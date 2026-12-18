@@ -160,7 +160,10 @@ class DataLayerFactory {
 		try {
 			$reflection = new \ReflectionClass( $model_class );
 			$property   = $reflection->getProperty( 'cache_group' );
-			$property->setAccessible( true );
+
+			if ( PHP_VERSION_ID < 80100 ) {
+				$property->setAccessible( true );
+			}
 
 			$instance = $reflection->newInstanceWithoutConstructor();
 

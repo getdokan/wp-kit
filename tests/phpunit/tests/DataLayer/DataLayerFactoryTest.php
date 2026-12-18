@@ -153,7 +153,20 @@ class DataLayerFactoryTest extends TestCase {
 		DataLayerFactory::init( 'myplugin' );
 		DataLayerFactory::register_store( FactoryTestModel::class, FactoryTestStore::class );
 
-		$store = DataLayerFactory::make_store( FactoryTestModel::class );
+		$deprecations = array();
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Capture deprecations only during store creation.
+		set_error_handler(
+			static function ( $severity, $message ) use ( &$deprecations ) {
+				$deprecations[] = $message;
+			},
+			E_DEPRECATED
+		);
+		try {
+			$store = DataLayerFactory::make_store( FactoryTestModel::class );
+		} finally {
+			restore_error_handler();
+		}
+		$this->assertSame( array(), $deprecations );
 		$cache = $store->get_cache();
 
 		$this->assertNotNull( $cache );
